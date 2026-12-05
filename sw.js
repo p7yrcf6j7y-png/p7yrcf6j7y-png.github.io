@@ -16,6 +16,8 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
+  // The navigation app in /navi/ is a separate app: leave its requests alone.
+  if (url.origin === self.location.origin && url.pathname.startsWith("/navi/")) return;
   if (url.origin === self.location.origin) {
     if (req.mode === "navigate") {
       // newest app when online, saved app when offline

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Navi">
+<meta name="theme-color" content="#07090c">
+<meta name="robots" content="noindex">
+<title>Navi</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="idle">
+<div id="map" aria-label="Karte"></div>
+
+<header id="top">
+  <div class="searchbar glass">
+    <svg class="sic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+    <input id="q" type="search" placeholder="Wohin?" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Ziel suchen">
+    <button id="qclear" class="icbtn sm" hidden aria-label="Eingabe löschen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div id="chips" class="chips">
+    <button class="chip" data-fav="home"><svg viewBox="0 0 24 24"><path d="M4 11.5L12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/></svg>Zuhause</button>
+    <button class="chip" data-fav="work"><svg viewBox="0 0 24 24"><rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3.5 13h17"/></svg>Arbeit</button>
+  </div>
+  <div id="sugg" class="sugg glass" hidden></div>
+</header>
+
+<div id="fabs">
+  <button id="fTraffic" class="fab glass" aria-label="Live-Verkehr ein/aus"><svg viewBox="0 0 24 24"><rect x="8" y="2.5" width="8" height="19" rx="3"/><circle cx="12" cy="7" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="17" r="1.4"/></svg></button>
+  <button id="fSettings" class="fab glass" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button>
+  <button id="fLocate" class="fab glass" aria-label="Auf meinen Standort zentrieren"><svg viewBox="0 0 24 24"><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" class="dotf"/></svg></button>
+</div>
+
+<section id="sheet" class="sheet glass" hidden aria-label="Routen"></section>
+
+<section id="banner" hidden aria-live="polite">
+  <div class="bmain glass-strong">
+    <div id="bIcon" class="bicon"></div>
+    <div class="btxt"><div id="bDist" class="bdist"></div><div id="bText" class="btext"></div></div>
+  </div>
+  <div id="bThen" class="bthen glass" hidden></div>
+  <div id="bAlert" class="balert" hidden></div>
+</section>
+
+<div id="speed" hidden>
+  <div class="snow glass"><b id="sVal">0</b><small>km/h</small></div>
+  <div id="sLimit" class="slimit" hidden></div>
+</div>
+<div id="road" class="road glass" hidden></div>
+
+<footer id="navbar" class="glass-strong" hidden>
+  <div class="nb"><b id="nEta">--:--</b><small>Ankunft</small></div>
+  <div class="nb"><b id="nTime">–</b><small>Fahrzeit</small></div>
+  <div class="nb"><b id="nDist">–</b><small>Strecke</small></div>
+  <button id="nMute" class="icbtn" aria-label="Ansagen ein/aus"></button>
+  <button id="nStop" class="stop">Ende</button>
+</footer>
+
+<section id="settings" class="modal" hidden>
+  <div class="mcard glass-strong" role="dialog" aria-label="Einstellungen">
+    <div class="mhead"><h2>Einstellungen</h2><button id="sClose" class="icbtn" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="row"><span>Sprachansagen</span><button class="tgl" id="tVoice" role="switch" aria-checked="true" aria-label="Sprachansagen"></button></div>
+    <div class="row col"><span>Kartenstil</span>
+      <div class="seg" id="segTheme"><button data-v="auto">Auto</button><button data-v="day">Tag</button><button data-v="night">Nacht</button></div>
+      <p class="note">„Auto“ wechselt mit Sonnenauf- und -untergang an deinem Standort.</p></div>
+    <div class="row col"><span>Blitzer während der Navigation</span>
+      <div class="seg" id="segCam"><button data-v="off">Aus</button><button data-v="map">Karte</button><button data-v="voice">Mit Ansage</button></div>
+      <p class="note">Feste Blitzer aus OpenStreetMap, keine mobilen. In der Routenvorschau siehst du sie immer. In Deutschland ist eine Blitzerwarnung für Fahrer während der Fahrt verboten (§ 23 Abs. 1c StVO, 75 € und 1 Punkt) – die Entscheidung liegt bei dir.</p></div>
+    <div class="row col"><span>Live-Verkehr auf der Karte (optional)</span>
+      <input id="iKey" type="text" placeholder="TomTom API-Key einfügen" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <p class="note">Mit einem kostenlosen Schlüssel von developer.tomtom.com färbt die Karte den Verkehrsfluss ein. Ohne Schlüssel zeigt Navi die Stau- und Sperrungsmeldungen der Autobahn GmbH.</p></div>
+    <div class="row col"><span>Favoriten</span><div class="favs" id="favList"></div></div>
+    <p class="src">Daten: © OpenStreetMap-Mitwirkende, CARTO, OSRM, Photon (komoot), Autobahn GmbH des Bundes, Overpass API. Alle Angaben ohne Gewähr – Beschilderung und Verkehrsregeln gehen immer vor.</p>
+  </div>
+</section>
+
+<div id="hint" class="hint glass-strong" hidden><p id="hintText"></p><button id="hintOk" class="mini strong">Verstanden</button></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
